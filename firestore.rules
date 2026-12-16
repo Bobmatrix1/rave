@@ -1,0 +1,104 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email != null && exists(/databases/$(database)/documents/admins/$(request.auth.token.email))) ||
+        (
+          exists(/databases/$(database)/documents/admins/admin) && (
+            get(/databases/$(database)/documents/admins/admin).data.uid == request.auth.uid ||
+            (request.auth.token.email != null && get(/databases/$(database)/documents/admins/admin).data.email == request.auth.token.email)
+          )
+        ) ||
+        (
+          exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true
+        )
+      );
+    }
+
+    // User profiles (created on signup). Admins can read all; users can read/write their own.
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow create: if isSignedIn() && request.auth.uid == userId
+        && request.resource.data.keys().hasAll(['nickname', 'phone', 'gmail'])
+        && request.resource.data.gmail is string
+        && request.resource.data.nickname is string;
+      allow update: if isSignedIn() && (
+        isAdmin() ||
+        (request.auth.uid == userId && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['isAdmin', 'role']))
+      );
+      allow delete: if isAdmin();
+      allow list: if isAdmin();
+    }
+
+    // Admins registry: readable by the matching signed-in user; manage via Firebase Console.
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && (
+        request.auth.uid == adminId ||
+        (request.auth.token.email != null && request.auth.token.email == adminId) ||
+        (adminId == 'admin' && (
+          resource.data.uid == request.auth.uid ||
+          (request.auth.token.email != null && resource.data.email == request.auth.token.email)
+        ))
+      );
+      allow list, write: if false;
+    }
+
+    // Public live event stats, countdown target date, capacity, and activity settings
+    match /eventConfig/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Classified secret venue: strictly invisible to public & unconfirmed buyers
+    match /eventSecrets/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Full ticket orders (contains nickname, phone, gmail, crypto details)
+    match /orders/{orderId} {
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.keys().hasAll([
+          'nickname',
+          'phone',
+          'gmail',
+          'tierId',
+          'tierName',
+          'totalUsd',
+          'passCode',
+          'accessHash',
+          'status',
+          'userId'
+        ])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() >= 2
+        && request.resource.data.gmail is string
+        && request.resource.data.totalUsd is number
+        && request.resource.data.totalUsd > 0;
+
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Blinded pass lookup by unguessable SHA-256(gmail + '|' + passCode)
+    // Guests can only `get` their exact pass hash; listing is strictly admin-only.
+    match /passes/{accessHash} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if isSignedIn()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.venueRevealed == false
+        && request.resource.data.secretVenue == null
+        && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+  }
+}
