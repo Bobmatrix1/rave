@@ -471,6 +471,7 @@ export const CRYPTO_WALLETS = [
   {
     id: 'usdt',
     symbol: 'USDT',
+    logo: 'https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/usdt.png',
     name: 'Tether USD',
     network: 'TRC20',
     networkWarning: 'Send only USDT on the TRON (TRC20) network.',
@@ -480,6 +481,7 @@ export const CRYPTO_WALLETS = [
   {
     id: 'btc',
     symbol: 'BTC',
+    logo: 'https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/btc.png',
     name: 'Bitcoin',
     network: 'Bitcoin Network',
     networkWarning: 'Send only BTC via the native Bitcoin network.',
@@ -489,6 +491,7 @@ export const CRYPTO_WALLETS = [
   {
     id: 'bnb',
     symbol: 'BNB',
+    logo: 'https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/bnb.png',
     name: 'BNB Smart Chain',
     network: 'BEP20',
     networkWarning: 'Send only BNB on BNB Smart Chain (BEP20).',
@@ -498,6 +501,7 @@ export const CRYPTO_WALLETS = [
   {
     id: 'sol',
     symbol: 'SOL',
+    logo: 'https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/sol.png',
     name: 'Solana',
     network: 'SOL Network',
     networkWarning: 'Send only SOL on the Solana mainnet.',
@@ -532,6 +536,8 @@ export const ANON_TICKET_OPTIONS = [
   'Regular Table for 5',
   'VIP Individual + Deluxe Room',
 ];
+
+
 
 
 

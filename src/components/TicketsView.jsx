@@ -414,7 +414,7 @@ export default function TicketsView({
                         <img
                           src={w.logo}
                           alt={w.symbol}
-                          className="w-7 h-7 rounded-full bg-white object-contain p-[2px] ring-1 ring-white/20 shrink-0"
+                          className="w-7 h-7 rounded-full object-contain ring-1 ring-white/20 shrink-0 bg-[#1a1f2a]"
                           loading="lazy"
                           onError={(e) => { e.currentTarget.style.display = 'none'; }}
                         />
@@ -434,7 +434,7 @@ export default function TicketsView({
                     <img
                       src={wallet.logo}
                       alt={wallet.symbol}
-                      className="w-10 h-10 rounded-full bg-white object-contain p-1 ring-1 ring-white/20 shrink-0"
+                      className="w-10 h-10 rounded-full object-contain ring-1 ring-white/20 shrink-0 bg-[#1a1f2a]"
                       loading="lazy"
                       onError={(e) => { e.currentTarget.style.display = 'none'; }}
                     />
@@ -592,6 +592,7 @@ export default function TicketsView({
     </div>
   );
 }
+
 
 
 
